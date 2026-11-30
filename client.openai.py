@@ -257,14 +257,25 @@ async def run_demo(prompt: str) -> None:
                 )
 
 
+def format_exception(exc: BaseException) -> list[str]:
+    """Flatten ExceptionGroup / BaseExceptionGroup into readable leaf error messages."""
+    if isinstance(exc, BaseExceptionGroup):
+        lines: list[str] = []
+        for sub in exc.exceptions:
+            lines.extend(format_exception(sub))
+        return lines
+    return [f"{type(exc).__name__}: {exc}"]
+
+
 def main() -> None:
     prompt = " ".join(sys.argv[1:]).strip() or DEFAULT_PROMPT
     try:
         asyncio.run(run_demo(prompt))
     except KeyboardInterrupt:
         print("\nInterrupted.")
-    except Exception as exc:
-        print(f"\n[ERROR] {exc}", file=sys.stderr)
+    except BaseException as exc:
+        for msg in format_exception(exc):
+            print(f"\n[ERROR] {msg}", file=sys.stderr)
         sys.exit(1)
 
 
