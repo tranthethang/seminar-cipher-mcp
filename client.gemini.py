@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
 from typing import Any, Final
@@ -126,13 +127,28 @@ class GeminiAdapter:
         if tools:
             payload["tools"] = tools
 
+        logged_headers = {
+            k: (mask_secret(v) if k.lower() == "x-goog-api-key" else v)
+            for k, v in headers.items()
+        }
+        print(f"  [Gemini] POST {self._config.endpoint}")
+        print(f"  [Gemini] Request headers: {json.dumps(logged_headers)}")
+        print(f"  [Gemini] Request payload:\n{json.dumps(payload, indent=2, ensure_ascii=False)}")
+
         response = await http.post(self._config.endpoint, headers=headers, json=payload)
+        resp_headers = dict(response.headers)
+        print(f"  [Gemini] Response status: {response.status_code}")
+        print(f"  [Gemini] Response headers: {json.dumps(resp_headers)}")
         if response.status_code >= 400:
+            print(f"  [Gemini] Response error body: {response.text}")
             raise GeminiAPIError(
                 f"Gemini API error {response.status_code}: {response.text}"
             )
 
         data = response.json()
+        print(
+            f"  [Gemini] Response body:\n{json.dumps(data, indent=2, ensure_ascii=False)}"
+        )
         candidates = data.get("candidates") if isinstance(data, dict) else None
         if not candidates:
             raise GeminiAPIError(f"Unexpected Gemini API response: {response.text}")
