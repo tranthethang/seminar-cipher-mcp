@@ -28,3 +28,33 @@ Supported environment variables:
 ```bash
 python -m unittest -v test_server.py
 ```
+
+## Testing with `client.openai.py`
+
+`client.openai.py` is an end-to-end demo client that connects an OpenAI-compatible LLM (`/chat/completions`) to the Cipher MCP server over `streamable-http`, discovers its tools via `tools/list`, and runs a tool-calling loop (up to 8 turns).
+
+1. Create `.env` from `.env.example` and configure your LLM credentials and MCP endpoint:
+
+```bash
+cp .env.example .env
+```
+
+Environment variables used by `client.openai.py`:
+
+- `OPENAI_API_URL`: OpenAI-compatible base URL or full `/chat/completions` URL (default `https://api.openai.com/v1`)
+- `OPENAI_API_MODEL`: Model name (default `gpt-6-luna`)
+- `OPENAI_API_KEY`: API key for the OpenAI-compatible endpoint
+- `MCP_URL`: Target Cipher MCP endpoint (default `https://cipher-mcp.onrender.com/mcp`)
+
+2. Run against the local server (after starting `PORT=10000 python server.py` in another terminal):
+
+```bash
+MCP_URL=http://127.0.0.1:10000/mcp python client.openai.py
+```
+
+Or run against the `MCP_URL` configured in `.env` with the default prompt or a custom prompt:
+
+```bash
+python client.openai.py
+python client.openai.py "Encrypt 'hello world' with passphrase 'secret' and decrypt it back."
+```

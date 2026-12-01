@@ -14,6 +14,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
 
 ALGORITHM_NAME: Final[str] = "AES-256-GCM + scrypt"
 
@@ -239,6 +241,12 @@ async def decrypt_text(token: str, passphrase: str) -> dict[str, str]:
         raise ToolError(str(exc)) from exc
     except (binascii.Error, UnicodeError) as exc:
         raise ToolError(ERR_INVALID_TOKEN) from exc
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request: Request) -> Response:
+    """Return a lightweight health check response."""
+    return JSONResponse({"status": "ok"})
 
 
 def main() -> None:

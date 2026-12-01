@@ -18,6 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 DEFAULT_MCP_URL = "https://cipher-mcp.onrender.com/mcp"
 DEFAULT_OPENAI_URL = "https://api.openai.com/v1"
 DEFAULT_OPENAI_MODEL = "gpt-6-luna"
+DEFAULT_REASONING_EFFORT = "none"
 DEFAULT_PROMPT = (
     "Hãy mã hóa chuỗi 'Hello MCP Seminar 2026!' với passphrase 'my-secret-pass', "
     "sau đó giải mã lại token vừa nhận được bằng cùng passphrase để kiểm chứng."
@@ -78,12 +79,15 @@ async def call_openai_chat(
     model: str,
     messages: list[dict[str, Any]],
     tools: list[dict[str, Any]],
+    reasoning_effort: str = "",
 ) -> dict[str, Any]:
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
     payload: dict[str, Any] = {"model": model, "messages": messages}
+    if reasoning_effort:
+        payload["reasoning_effort"] = reasoning_effort
     if tools:
         payload["tools"] = tools
         payload["tool_choice"] = "auto"
@@ -141,6 +145,7 @@ async def run_agent_loop(
     model: str,
     openai_tools: list[dict[str, Any]],
     prompt: str,
+    reasoning_effort: str = "",
 ) -> None:
     messages: list[dict[str, Any]] = [
         {
@@ -163,6 +168,7 @@ async def run_agent_loop(
             model=model,
             messages=messages,
             tools=openai_tools,
+            reasoning_effort=reasoning_effort,
         )
 
         choice = data["choices"][0]
@@ -206,6 +212,7 @@ async def run_demo(prompt: str) -> None:
     openai_endpoint = resolve_chat_completions_url(raw_openai_url)
     openai_model = os.getenv("OPENAI_API_MODEL") or DEFAULT_OPENAI_MODEL
     openai_api_key = os.getenv("OPENAI_API_KEY", "")
+    reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT", DEFAULT_REASONING_EFFORT).strip()
     mcp_url = os.getenv("MCP_URL") or DEFAULT_MCP_URL
 
     print("=" * 72)
@@ -254,6 +261,7 @@ async def run_demo(prompt: str) -> None:
                     model=openai_model,
                     openai_tools=openai_tools,
                     prompt=prompt,
+                    reasoning_effort=reasoning_effort,
                 )
 
 

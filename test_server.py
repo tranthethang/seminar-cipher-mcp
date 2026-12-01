@@ -1,8 +1,10 @@
 """Unit tests for the cipher MCP server."""
 
 import base64
+import json
 import unittest
 
+import httpx2
 from mcp.server.mcpserver.exceptions import ToolError
 
 import server
@@ -108,6 +110,16 @@ class TestCipherTools(unittest.IsolatedAsyncioTestCase):
         small_cfg = server.ServerConfig(max_plaintext_bytes=4)
         with self.assertRaises(server.PlaintextTooLargeError):
             server.encrypt_sync("12345", "correct-pass", small_cfg)
+
+
+class TestHealthRoute(unittest.IsolatedAsyncioTestCase):
+    async def test_health_endpoint_returns_ok(self):
+        app = server.mcp.streamable_http_app()
+        transport = httpx2.ASGITransport(app=app)
+        async with httpx2.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            response = await client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(json.loads(response.content), {"status": "ok"})
 
 
 if __name__ == "__main__":
