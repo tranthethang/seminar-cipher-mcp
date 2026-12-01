@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1b50879e-0691-4d72-8523-9793547496d2",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/thangtt/Documents/Github/seminar-cipher-mcp/.archify/sequence-cipher-mcp-client-20261201-101040/candidate.json",
+  "output": "/Users/thangtt/Documents/Github/seminar-cipher-mcp/.archify/sequence-cipher-mcp-client-20261201-101040/cipher-mcp-client.html",
+  "specification": {
+    "sha256": "5cb15ff2d16bce805fd3961328b9f8307b4f2cc110930118a5a1c908ec915963",
+    "bytes": 5859
+  },
+  "artifact": {
+    "sha256": "95dc1dbcde57f40ce1dc137007b2ecc8f4f2a7b92f9c75cbf8230440f4eb5d0d",
+    "bytes": 762616
+  }
+}

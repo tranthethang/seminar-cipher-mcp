@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "OpenAI Client to Cipher MCP Server Processing Flow",
+    "output": ".archify/sequence-cipher-mcp-client-20261201-101040/cipher-mcp-client.html",
+    "locale": "en",
+    "viewBox": [1080, 665],
+    "column_fit": "spread",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/tranthethang/seminar-cipher-mcp.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "898c58e81a43d1549b1b84a7b933fc6f6c78c475"
+    }
+  },
+  "participants": [
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "CLI / User",
+      "sublabel": "prompt + .env",
+      "sources": [
+        { "path": "client.openai.py", "line": 278, "end_line": 288, "label": "main()" }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "backend",
+      "label": "OpenAI MCP Client",
+      "sublabel": "client.openai.py",
+      "sources": [
+        { "path": "client.openai.py", "line": 207, "end_line": 266, "label": "run_demo()" },
+        { "path": "client.openai.py", "line": 140, "end_line": 205, "label": "run_agent_loop()" }
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "cloud",
+      "label": "OpenAI-Compatible LLM",
+      "sublabel": "/chat/completions",
+      "sources": [
+        { "path": "client.openai.py", "line": 75, "end_line": 102, "label": "call_openai_chat()" }
+      ]
+    },
+    {
+      "id": "mcp_server",
+      "type": "backend",
+      "label": "Cipher MCP Server",
+      "sublabel": "server.py (HTTP)",
+      "sources": [
+        { "path": "server.py", "line": 161, "end_line": 162, "label": "MCPServer" },
+        { "path": "server.py", "line": 252, "end_line": 259, "label": "main()" }
+      ]
+    },
+    {
+      "id": "crypto",
+      "type": "security",
+      "label": "Crypto Engine",
+      "sublabel": "Scrypt + AES-256-GCM",
+      "sources": [
+        { "path": "server.py", "line": 171, "end_line": 216, "label": "encrypt_sync / decrypt_sync" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 144, "to": 230, "label": "Step 1-2: Config & MCP Session" },
+    { "from": 236, "to": 292, "label": "Step 3: Tool Discovery" },
+    { "from": 298, "to": 470, "label": "Step 4: Agent Loop (<= 8 turns)" },
+    { "from": 476, "to": 562, "label": "Step 5: Final LLM Response" }
+  ],
+  "messages": [
+    { "id": "start-cli", "from": "cli", "to": "client", "y": 160, "label": "prompt + load_dotenv()", "variant": "default" },
+    { "id": "mcp-connect", "from": "client", "to": "mcp_server", "y": 189, "label": "streamable_http + initialize()", "variant": "emphasis" },
+    { "id": "mcp-ready", "from": "mcp_server", "to": "client", "y": 218, "label": "server_info + session ready", "variant": "return" },
+
+    { "id": "list-tools", "from": "client", "to": "mcp_server", "y": 250, "label": "session.list_tools()", "variant": "default" },
+    { "id": "tools-resp", "from": "mcp_server", "to": "client", "y": 279, "label": "encrypt_text, decrypt_text", "variant": "return" },
+
+    { "id": "llm-turn", "from": "client", "to": "llm", "y": 312, "label": "POST /chat/completions (+ tools)", "variant": "emphasis" },
+    { "id": "llm-tc", "from": "llm", "to": "client", "y": 341, "label": "tool_calls (encrypt / decrypt)", "variant": "return" },
+    { "id": "call-tool", "from": "client", "to": "mcp_server", "y": 370, "label": "call_tool(tool_name, args)", "variant": "security" },
+    { "id": "run-crypto", "from": "mcp_server", "to": "crypto", "y": 399, "label": "anyio.to_thread(sync_fn)", "variant": "security" },
+    { "id": "ret-crypto", "from": "crypto", "to": "mcp_server", "y": 428, "label": "Scrypt + AES-256-GCM result", "variant": "return" },
+    { "id": "ret-tool", "from": "mcp_server", "to": "client", "y": 457, "label": "token / plaintext (or ToolError)", "variant": "return" },
+
+    { "id": "llm-next", "from": "client", "to": "llm", "y": 490, "label": "append tool msg -> /chat/completions", "variant": "emphasis" },
+    { "id": "llm-final", "from": "llm", "to": "client", "y": 519, "label": "assistant content (no tool_calls)", "variant": "return" },
+    { "id": "print-final", "from": "client", "to": "cli", "y": 548, "label": "print Final LLM Response", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "client", "from": 155, "to": 554, "type": "backend" },
+    { "participant": "mcp_server", "from": 184, "to": 223, "type": "backend" },
+    { "participant": "mcp_server", "from": 245, "to": 284, "type": "backend" },
+    { "participant": "llm", "from": 307, "to": 346, "type": "cloud" },
+    { "participant": "mcp_server", "from": 365, "to": 462, "type": "backend" },
+    { "participant": "crypto", "from": 394, "to": 433, "type": "security" },
+    { "participant": "llm", "from": 485, "to": 524, "type": "cloud" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "1. Setup & Discovery",
+      "items": [
+        "Loads OPENAI_API_URL, OPENAI_API_MODEL, OPENAI_API_KEY, and MCP_URL from .env",
+        "Opens Streamable HTTP transport and initializes MCP ClientSession",
+        "Fetches tools/list and maps MCP input_schema to OpenAI function tools"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "2. Tool-Calling Loop",
+      "items": [
+        "run_agent_loop() iterates up to MAX_TURNS = 8 with tool_choice='auto'",
+        "Strips non-standard assistant keys before appending to messages history",
+        "Parses tool_calls JSON locally and forwards MCP is_error as tool text"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "3. Server Crypto Pipeline",
+      "items": [
+        "MCPServer runs stateless Streamable HTTP with /health GET route",
+        "Offloads CPU-bound Scrypt KDF (N=2^14, r=8, p=1) via anyio.to_thread",
+        "Wire format v1: version (1B) || salt (16B) || nonce (12B) || ciphertext || tag (16B)"
+      ]
+    }
+  ]
+}

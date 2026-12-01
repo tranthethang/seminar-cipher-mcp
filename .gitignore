@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Archify diagrams (override global ignore)
+!.archify/
+!.archify/**
